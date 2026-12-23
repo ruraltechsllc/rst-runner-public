@@ -1,0 +1,118 @@
+RST-SIGNATURE-1 KqAPKTd+ABCXhjXxpv5VmEGF0277LyVgFaktZKKwel2BizO1Qe773PSOWOyuKLd+/Jpy0T7W5e0p83E3DbSO4w==
+{
+    "Purpose":  "RST - Script Runner list 1",
+    "Version":  "2026.12.23.2128",
+    "Commit":  "19aeff8",
+    "Issued":  "2026-12-23T21:28:19Z",
+    "Expires":  "2027-03-23T21:28:19Z",
+    "Scripts":  [
+                    {
+                        "Name":  "Get-DeviceHealth",
+                        "Sha256":  "763C19BB79577EA7C5D6F4122767CA106DD01AC3A3BB317BD477389B5B72258E",
+                        "About":  "Is this PC healthy? A verdict per section",
+                        "Lines":  false,
+                        "UsesExit":  false,
+                        "Options":  {
+                                        "Agents":  "agents",
+                                        "ErrorDays":  "int:1-365",
+                                        "Section":  "set:Hardware,Windows,Security,Accounts,Memory,Dell,Errors"
+                                    }
+                    },
+                    {
+                        "Name":  "Get-PrinterInventory",
+                        "Sha256":  "D52B8866FDC50397019C5902B371B1C5B9F4B598EC32600336D56591413813FA",
+                        "About":  "Printers, drivers, ports, trays and print errors",
+                        "Lines":  false,
+                        "UsesExit":  true,
+                        "Options":  {
+                                        "EventDays":  "int:1-90",
+                                        "IncludeJobLog":  "switch",
+                                        "PrinterFilter":  "text"
+                                    }
+                    },
+                    {
+                        "Name":  "Get-ShutdownHistory",
+                        "Sha256":  "CC6A9B48A7FA11F597461129B535151474C1619853E92574574E14EE0099EE90",
+                        "About":  "Restarts, crashes and sleep, newest first",
+                        "Lines":  true,
+                        "UsesExit":  false,
+                        "Options":  {
+                                        "Days":  "int:1-90"
+                                    }
+                    },
+                    {
+                        "Name":  "Get-ProcessingData",
+                        "Sha256":  "6EF713899227549FEB1AE8E44862EC93E7342B1783A4CB649F9FC8C353FC4E10",
+                        "About":  "Processor load and the programs using it",
+                        "Lines":  false,
+                        "UsesExit":  false,
+                        "Options":  {
+                                        "SampleInterval":  "int:1-30",
+                                        "TopCount":  "int:1-50"
+                                    }
+                    },
+                    {
+                        "Name":  "Get-MemoryUsage",
+                        "Sha256":  "15A43AD5E7F6330169A64710C25D0D3DA98ED2952EC327CC7A9162E8DBD91D64",
+                        "About":  "The 15 programs using the most memory",
+                        "Lines":  false,
+                        "UsesExit":  false,
+                        "Options":  {
+
+                                    }
+                    },
+                    {
+                        "Name":  "Get-InstalledSoftware",
+                        "Sha256":  "B0597C8A1C17BD5E875C78BEC67507F3396324F196330ED5F1FA7E2C2E4ECFFF",
+                        "About":  "Installed programs. As SYSTEM it misses programs installed for one user",
+                        "Lines":  false,
+                        "UsesExit":  false,
+                        "Options":  {
+
+                                    }
+                    },
+                    {
+                        "Name":  "Get-CrashDumps",
+                        "Sha256":  "1A8EA08D7292FBAB4DA9C291318EFE79C4D6BD7225517C008C09C24997910C17",
+                        "About":  "Crash dump files. As SYSTEM it misses dumps in a user profile",
+                        "Lines":  false,
+                        "UsesExit":  false,
+                        "Options":  {
+
+                                    }
+                    },
+                    {
+                        "Name":  "Get-NetworkCheck",
+                        "Sha256":  "A3D5A3BC97BD84B2C452124744E1CF4FDCA72F43DB149F6CA372E67550DB975A",
+                        "About":  "Is it the PC, the router, the internet or DNS? Names the first step that fails",
+                        "Lines":  false,
+                        "UsesExit":  false,
+                        "Options":  {
+                                        "PingCount":  "int:4-30"
+                                    }
+                    },
+                    {
+                        "Name":  "Get-DriveUsage",
+                        "Sha256":  "57E63539F0E2A30B9EA854EC008B63611869B1602F15A7DA0D6396626FECBBFD",
+                        "About":  "What is filling the disk: largest folders and files, inside a time limit",
+                        "Lines":  false,
+                        "UsesExit":  false,
+                        "Options":  {
+                                        "Drive":  "text",
+                                        "MaxSeconds":  "int:5-300",
+                                        "Top":  "int:5-50"
+                                    }
+                    },
+                    {
+                        "Name":  "Get-SlowPC",
+                        "Sha256":  "A102484AB24944F45A702E944584E05605ADFD8D5780F2270E826154955269C4",
+                        "About":  "Why is this PC slow? Worst thing first. Run it while it is slow",
+                        "Lines":  false,
+                        "UsesExit":  false,
+                        "Options":  {
+                                        "SampleSeconds":  "int:5-60",
+                                        "Top":  "int:3-15"
+                                    }
+                    }
+                ]
+}
