@@ -1,10 +1,10 @@
-RST-SIGNATURE-1 KqAPKTd+ABCXhjXxpv5VmEGF0277LyVgFaktZKKwel2BizO1Qe773PSOWOyuKLd+/Jpy0T7W5e0p83E3DbSO4w==
+RST-SIGNATURE-1 P9uZ0QkCY7YjIW6+OqZ2nKHbtV4ZxEXAP8FkcQhEfRM9jxfGDo3fRdErJ4xef4jDs77emk1K03GKIGHuWXtnCw==
 {
     "Purpose":  "RST - Script Runner list 1",
-    "Version":  "2026.12.23.2128",
-    "Commit":  "19aeff8",
-    "Issued":  "2026-12-23T21:28:19Z",
-    "Expires":  "2027-03-23T21:28:19Z",
+    "Version":  "2026.12.23.2255",
+    "Commit":  "4fc7e6c",
+    "Issued":  "2026-12-23T22:55:20Z",
+    "Expires":  "2027-03-23T22:55:20Z",
     "Scripts":  [
                     {
                         "Name":  "Get-DeviceHealth",
@@ -20,11 +20,12 @@ RST-SIGNATURE-1 KqAPKTd+ABCXhjXxpv5VmEGF0277LyVgFaktZKKwel2BizO1Qe773PSOWOyuKLd+
                     },
                     {
                         "Name":  "Get-PrinterInventory",
-                        "Sha256":  "D52B8866FDC50397019C5902B371B1C5B9F4B598EC32600336D56591413813FA",
+                        "Sha256":  "8F23AD44BB37BA7A6DB5E2CB6682BCEB64ACFD9B079090A78EEF5FD09F30076C",
                         "About":  "Printers, drivers, ports, trays and print errors",
                         "Lines":  false,
                         "UsesExit":  true,
                         "Options":  {
+                                        "AllSettings":  "switch",
                                         "EventDays":  "int:1-90",
                                         "IncludeJobLog":  "switch",
                                         "PrinterFilter":  "text"

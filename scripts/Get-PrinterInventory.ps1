@@ -3,7 +3,8 @@ param(
     [string]$PrinterFilter = '',
     [ValidateRange(1, 90)]
     [int]$EventDays = 3,
-    [switch]$IncludeJobLog
+    [switch]$IncludeJobLog,
+    [switch]$AllSettings
 )
 
 if ($env:PROCESSOR_ARCHITEW6432 -eq 'AMD64' -and $PSCommandPath -and
@@ -12,13 +13,14 @@ if ($env:PROCESSOR_ARCHITEW6432 -eq 'AMD64' -and $PSCommandPath -and
     if ($PrinterFilter) { $relaunch += @('-PrinterFilter', $PrinterFilter) }
     $relaunch += @('-EventDays', $EventDays)
     if ($IncludeJobLog) { $relaunch += '-IncludeJobLog' }
+    if ($AllSettings) { $relaunch += '-AllSettings' }
     & "$env:WINDIR\sysnative\WindowsPowerShell\v1.0\powershell.exe" @relaunch
     exit $LASTEXITCODE
 }
 
 $ErrorActionPreference = 'Continue'
 $ProgressPreference    = 'SilentlyContinue'
-$Version               = '1.0'
+$Version               = '1.1'
 
 $filter = $PrinterFilter
 if ("$env:PrinterFilter".Trim()) { $filter = "$env:PrinterFilter".Trim() }
@@ -27,6 +29,8 @@ $eventDays = $EventDays
 if ("$env:EventDays" -match '^\d+$' -and [int]$env:EventDays -gt 0) { $eventDays = [int]$env:EventDays }
 $includeJobs = [bool]$IncludeJobLog
 if ("$env:IncludeJobLog" -eq 'true') { $includeJobs = $true }
+$showAll = [bool]$AllSettings
+if ("$env:AllSettings" -eq 'true') { $showAll = $true }
 $since = (Get-Date).AddDays(-$eventDays)
 
 $flags = New-Object System.Collections.Generic.List[string]
@@ -187,31 +191,50 @@ foreach ($g in $byHost) { $flags.Add(("Several queues print to {0}: {1}." -f $g.
 
 Write-Section 'PRINTER DEFAULTS AND INSTALLED OPTIONS (local printers)'
 $perPrinter = {
-    param($name)
+    param($name, $showAll)
     $ticket = ''
     $props  = ''
+    $all    = ''
+    $left   = @()
     try {
         $cfg = Get-PrintConfiguration -PrinterName $name -ErrorAction Stop
         [xml]$x = $cfg.PrintTicketXML
         $ns = New-Object System.Xml.XmlNamespaceManager($x.NameTable)
         $ns.AddNamespace('psf', 'http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework')
-        $pairs = foreach ($f in $x.SelectNodes('/psf:PrintTicket/psf:Feature', $ns)) {
+        $pairs = @(foreach ($f in $x.SelectNodes('/psf:PrintTicket/psf:Feature', $ns)) {
             $o = $f.SelectSingleNode('psf:Option', $ns)
             if ($o) { '{0}={1}' -f $f.GetAttribute('name'), $o.GetAttribute('name') }
-        }
-        $ticket = ($pairs -join '; ')
+        })
+        $all = ($pairs -join '; ')
+        $kept = @($pairs | Where-Object { $showAll -or $_ -match '^psk' -or
+            ($_ -match '^[^=]*(InputBin|Tray|Duplex|Separator|Banner|Cover)' -and $_ -notmatch '[=:](None|Off|NotInstalled)$') })
+        $ticket = ($kept -join '; ')
+        $more = $pairs.Count - $kept.Count
+        if ($more) { $left += "driver-private defaults: $more" }
     } catch { $ticket = 'could not read: ' + $_.Exception.Message }
     try {
         $pp = Get-PrinterProperty -PrinterName $name -ErrorAction Stop
-        $props = (($pp | ForEach-Object { '{0}={1}' -f $_.PropertyName, $_.Value }) -join '; ')
+        $blank = 0; $off = 0; $long = @()
+        $props = @(foreach ($o in $pp) {
+            $v = "$($o.Value)"
+            if ($showAll) { }
+            elseif (-not $v.Trim()) { $blank++; continue }
+            elseif ($v -match '^(NotInstalled|NotAvailable|NotSupported|AutoConfig|disable|none)$') { $off++; continue }
+            elseif ($v.Length -gt 200) { $long += $o.PropertyName; continue }
+            '{0}={1}' -f $o.PropertyName, $v
+        }) -join '; '
+        if ($off)   { $left += "options off, automatic or not installed: $off" }
+        if ($blank) { $left += "blank options: $blank" }
+        if ($long)  { $left += "long values: $($long -join ', ')" }
     } catch { $props = 'could not read: ' + $_.Exception.Message }
-    [pscustomobject]@{ Ticket = $ticket; Props = $props }
+    [pscustomobject]@{ Ticket = $ticket; Props = $props; All = $all; Left = ($left -join '; ') }
 }
 
 $localPrinters = @($printers | Where-Object { $_.Type -eq 'Local' })
 if (-not $localPrinters.Count) { Write-Output '(none)' }
+$leftOut = $false
 foreach ($p in $localPrinters) {
-    $r = Invoke-Timed -Block $perPrinter -ArgList @($p.Name) -Seconds 25
+    $r = Invoke-Timed -Block $perPrinter -ArgList @($p.Name, $showAll) -Seconds 25
     Write-Output ''
     Write-Output ("[{0}]" -f $p.Name)
     if (-not $r) {
@@ -221,10 +244,12 @@ foreach ($p in $localPrinters) {
     }
     Write-Output ("  Defaults : {0}" -f $(if ($r.Ticket) { $r.Ticket } else { '(empty)' }))
     Write-Output ("  Options  : {0}" -f $(if ($r.Props)  { $r.Props }  else { '(none reported)' }))
-    if ($r.Ticket -match 'JobInputBin=(ns\d+:[^;]+)') {
+    if ($r.Left) { Write-Output ("  Left out : {0}" -f $r.Left); $leftOut = $true }
+    if ($r.All -match 'JobInputBin=(ns\d+:[^;]+)') {
         $flags.Add("'$($p.Name)': default tray uses a driver-private option ($($Matches[1])); psk:AutoSelect is the standard keyword.")
     }
 }
+if ($leftOut) { Write-Output ''; Write-Output 'To see what was left out, run again with AllSettings=true.' }
 
 Write-Section 'DRIVERS'
 $drivers.Values | Sort-Object Name | ForEach-Object {
