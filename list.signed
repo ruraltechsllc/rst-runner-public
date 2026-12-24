@@ -1,10 +1,10 @@
-RST-SIGNATURE-1 Pge4+O4leDC3VFbNZ8/CokP3P3M+nRyLOC41YTK+kEybMPL9hssUq10fQyIuHBn+gJhIQVQDkMkICvg7EkTTog==
+RST-SIGNATURE-1 zp1VUClzx5tdgS7Bnp2pL2ANNzu7y7qVca5vHMN/nEjWOX/YRb5f2JpBAG8ZB4+0Jtce4skySO1RUc88NAyC5w==
 {
     "Purpose":  "RST - Script Runner list 1",
-    "Version":  "2026.12.24.1438",
+    "Version":  "2026.12.24.1503",
     "Commit":  "eb2f5d8",
-    "Issued":  "2026-12-24T14:38:25Z",
-    "Expires":  "2027-03-24T14:38:25Z",
+    "Issued":  "2026-12-24T15:03:39Z",
+    "Expires":  "2027-03-24T15:03:39Z",
     "Scripts":  [
                     {
                         "Name":  "Get-DeviceHealth",
