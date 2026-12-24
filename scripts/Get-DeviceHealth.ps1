@@ -17,17 +17,31 @@ if ($Agents.Trim() -and ($Agents.Length -gt 300 -or -not $agentNames.Count -or $
     exit 2
 }
 
-function New-WorkFolder {
+function New-WorkFolder ([string]$In = (Join-Path ([Environment]::GetFolderPath('Windows')) 'Temp')) {
     $rules = New-Object System.Security.AccessControl.DirectorySecurity
     $rules.SetAccessRuleProtection($true, $false)
     foreach ($sid in @('S-1-5-18', 'S-1-5-32-544', [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value) | Select-Object -Unique) {
         $rules.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule(
             (New-Object System.Security.Principal.SecurityIdentifier $sid), 'FullControl', 'ContainerInherit, ObjectInherit', 'None', 'Allow')))
     }
-    $made = Join-Path ([Environment]::GetFolderPath('Windows')) ('Temp\rst-health-' + [guid]::NewGuid().ToString('N'))
+    $made = Join-Path $In ('rst-health-' + [guid]::NewGuid().ToString('N'))
     if ($PSVersionTable.PSVersion.Major -ge 6) { [void][System.IO.FileSystemAclExtensions]::CreateDirectory($rules, $made) }
     else { [void][System.IO.Directory]::CreateDirectory($made, $rules) }
     return $made
+}
+function Get-DellFolder {
+    $dir = Join-Path $env:ProgramData 'Dell'
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { throw "$dir isn't there" }
+    if ((Get-Item -LiteralPath $dir -Force -ErrorAction Stop).Attributes -band [System.IO.FileAttributes]::ReparsePoint) { throw "$dir is a link, so it isn't safe to use" }
+    $sid = [System.Security.Principal.SecurityIdentifier]
+    $trusted = 'S-1-5-18', 'S-1-5-32-544', [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    $acl = Get-Acl -LiteralPath $dir -ErrorAction Stop
+    $swap = 0x10000 -bor 0x40 -bor 0x40000 -bor 0x80000 -bor 0x10000000
+    $others = @($acl.GetAccessRules($true, $true, $sid) | Where-Object {
+        $_.AccessControlType -eq 'Allow' -and $_.IdentityReference.Value -notin $trusted -and
+        -not ($_.PropagationFlags -band [System.Security.AccessControl.PropagationFlags]::InheritOnly) -and ([int]$_.FileSystemRights -band $swap) })
+    if ($acl.GetOwner($sid).Value -notin $trusted -or $others.Count) { throw "$dir can be changed by a user, so it isn't safe to use" }
+    return $dir
 }
 function Remove-WorkFolder ([string]$Folder, [string]$File) {
     try { [System.IO.File]::Delete($File); [System.IO.Directory]::Delete($Folder) }
@@ -211,7 +225,7 @@ if ($Section -contains 'Dell') {
             $upMinutes = [int]((Get-Date) - $os.LastBootUpTime).TotalMinutes
             $justStarted = $upMinutes -lt 15
             try {
-                $work = New-WorkFolder
+                $work = New-WorkFolder (Get-DellFolder)
                 $log = Join-Path $work 'dcu-scan.log'
                 try {
                     & $dcu /scan "-outputLog=$log" | Out-Null
