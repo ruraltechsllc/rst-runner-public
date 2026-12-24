@@ -208,19 +208,30 @@ if ($Section -contains 'Dell') {
         if (-not $dcu) { Write-Output 'Verdict: CHECK - Dell Command | Update not installed' }
         else {
             $exit = $null; $logText = $null
+            $upMinutes = [int]((Get-Date) - $os.LastBootUpTime).TotalMinutes
+            $justStarted = $upMinutes -lt 15
             try {
                 $work = New-WorkFolder
                 $log = Join-Path $work 'dcu-scan.log'
                 try {
                     & $dcu /scan "-outputLog=$log" | Out-Null
                     $exit = $LASTEXITCODE
+                    if ($exit -eq 3005 -and $justStarted) {
+                        Write-Output "Dell's updater is busy (exit 3005) and this PC started $upMinutes minutes ago. Trying once more in 2 minutes."
+                        Start-Sleep -Seconds 120
+                        & $dcu /scan "-outputLog=$log" | Out-Null
+                        $exit = $LASTEXITCODE
+                    }
                     if (Test-Path -LiteralPath $log) { $logText = @(Get-Content -LiteralPath $log -Tail 15) }
                 } finally { Remove-WorkFolder $work $log }
             } catch { Write-Output "Scan: could not run ($($_.Exception.Message))" }
             Write-Output "dcu-cli: $dcu | exit $exit"
             if ($logText) { $logText | Write-Output }
+            elseif ($exit -eq 3005) { Write-Output 'No scan was made, so this does not mean "nothing to install".' }
             else { Write-Output 'No scan log written: treat this scan as failed, not as "nothing to install".' }
             if ($exit -eq 500) { Write-Output 'Verdict: OK - no Dell updates applicable' }
+            elseif ($exit -eq 3005 -and $justStarted) { Write-Output "Verdict: CHECK - too soon after startup: Dell's updater is still installing updates. Run this again later" }
+            elseif ($exit -eq 3005) { Write-Output "Verdict: CHECK - Dell's updater is busy installing updates. Run this again later" }
             elseif (-not $logText) { Write-Output 'Verdict: CHECK - scan left no log' }
             else { Write-Output 'Verdict: CHECK - read the log above for updates to apply' }
         }

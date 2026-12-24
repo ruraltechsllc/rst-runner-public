@@ -1,14 +1,14 @@
-RST-SIGNATURE-1 P9uZ0QkCY7YjIW6+OqZ2nKHbtV4ZxEXAP8FkcQhEfRM9jxfGDo3fRdErJ4xef4jDs77emk1K03GKIGHuWXtnCw==
+RST-SIGNATURE-1 Pge4+O4leDC3VFbNZ8/CokP3P3M+nRyLOC41YTK+kEybMPL9hssUq10fQyIuHBn+gJhIQVQDkMkICvg7EkTTog==
 {
     "Purpose":  "RST - Script Runner list 1",
-    "Version":  "2026.12.23.2255",
-    "Commit":  "4fc7e6c",
-    "Issued":  "2026-12-23T22:55:20Z",
-    "Expires":  "2027-03-23T22:55:20Z",
+    "Version":  "2026.12.24.1438",
+    "Commit":  "eb2f5d8",
+    "Issued":  "2026-12-24T14:38:25Z",
+    "Expires":  "2027-03-24T14:38:25Z",
     "Scripts":  [
                     {
                         "Name":  "Get-DeviceHealth",
-                        "Sha256":  "763C19BB79577EA7C5D6F4122767CA106DD01AC3A3BB317BD477389B5B72258E",
+                        "Sha256":  "45FE435EB3DB78F339EDEF8896D9E01EB01A98F877D3C14A185243A46EF14966",
                         "About":  "Is this PC healthy? A verdict per section",
                         "Lines":  false,
                         "UsesExit":  false,
