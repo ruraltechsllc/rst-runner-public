@@ -1,10 +1,10 @@
-RST-SIGNATURE-1 EPV9xlJZu5WV4zsztwgc/uXExVI/GBQaBpwwO8x/fvoVmDbG5ORSmh6Tinn5ztnkMOk9ijhEjuxLoHWYk2TUuQ==
+RST-SIGNATURE-1 Nc1IyH0tP++c/yvHjnB5uliqkKDxUCP3CcWeNCC4eiHLET/PHh5M2VVS1J/CDXXlF3HSHrvPGYhZvc3fH/5s4g==
 {
     "Purpose":  "RST - Script Runner list 1",
-    "Version":  "2026.12.30.1256",
-    "Commit":  "13507bb",
-    "Issued":  "2026-12-30T12:56:53Z",
-    "Expires":  "2027-03-30T12:56:53Z",
+    "Version":  "2026.12.30.1315",
+    "Commit":  "8d2765a",
+    "Issued":  "2026-12-30T13:15:09Z",
+    "Expires":  "2027-03-30T13:15:09Z",
     "Scripts":  [
                     {
                         "Name":  "Get-DeviceHealth",
@@ -113,6 +113,16 @@ RST-SIGNATURE-1 EPV9xlJZu5WV4zsztwgc/uXExVI/GBQaBpwwO8x/fvoVmDbG5ORSmh6Tinn5ztnk
                         "Options":  {
                                         "SampleSeconds":  "int:5-60",
                                         "Top":  "int:3-15"
+                                    }
+                    },
+                    {
+                        "Name":  "Get-OfficeUpdateHealth",
+                        "Sha256":  "EE96F6DD4DFAC952FF618349EBB05D7C3E5A71BBF597FCABA2FDCE55AA838B43",
+                        "About":  "Will Office keep updating itself? One verdict line first",
+                        "Lines":  false,
+                        "UsesExit":  false,
+                        "Options":  {
+
                                     }
                     }
                 ]
